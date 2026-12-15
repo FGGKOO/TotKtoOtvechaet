@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>ТОТ, КТО ОТВЕЧАЕТ — интерактивный хоррор</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <div id="stage" class="stage">
+    <div class="grid"></div>
+    <div class="tint tint-a"></div>
+    <div class="tint tint-b"></div>
+
+    <div id="fakeOs" class="fake-os">
+      <div id="foWall" class="fo-wall"></div>
+      <div id="foIcons" class="fo-icons"></div>
+      <div class="fo-taskbar">
+        <span class="fo-start">⊞</span>
+        <span class="fo-task" id="foTask">Связь.exe</span>
+        <span class="fo-clock" id="foClock">--:--</span>
+      </div>
+    </div>
+
+    <div id="errLayer" class="err-layer"></div>
+    <div id="errHud" class="err-hud">
+      <span>ОШИБКИ</span>
+      <b id="errCount">0 / 8</b>
+      <span class="err-time" id="errTime">14</span>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">СВЯЗЬ<span>.EXE</span></div>
+      <div class="meta channel">КАНАЛ <b>7.7.7.7</b></div>
+      <div class="meta">СИГНАЛ <b id="sign">0%</b></div>
+      <div class="meter"><i id="barFill"></i></div>
+    </header>
+
+    <main class="log-wrap"><div id="log" class="log"></div></main>
+
+    <div id="gazeHud" class="gaze-hud">
+      <span class="gh-label">ВЗГЛЯД</span>
+      <div class="gh-bar"><i id="ghFill"></i></div>
+      <span class="gh-hint">SPACE / КЛИК — смотреть</span>
+    </div>
+
+    <div id="qte" class="qte">
+      <div class="qte-word">НЕ МОРГАЙ</div>
+      <div class="qte-bar"><i id="qteBar"></i></div>
+      <div class="qte-hint">нажми SPACE или коснись экрана</div>
+    </div>
+
+    <div id="eyesLayer" class="eyes-layer"></div>
+    <div id="eyesHud" class="eyes-hud">
+      <span class="eh-label">ГЛАЗА</span>
+      <b id="ehCount">0 / 12</b>
+      <span class="eh-miss">промахи <b id="ehMiss">0 / 4</b></span>
+    </div>
+
+    <div id="camLayer" class="cam-layer"><div id="camGrid" class="cam-grid"></div></div>
+    <div id="camHud" class="cam-hud">
+      <span class="ch-label">КАМЕРЫ</span>
+      <b id="camCount">0 / 3</b>
+      <span class="ch-miss">ошибки <b id="camMiss">0 / 3</b></span>
+    </div>
+
+    <div id="resPanel" class="res-panel">
+      <div class="res-top"><span>РЕЗОНАНС</span><b id="resFreq">41.2 ГЦ</b></div>
+      <div class="res-track">
+        <i id="resZone" class="res-zone"></i>
+        <i id="resNeedle" class="res-needle"></i>
+      </div>
+      <div class="res-hint">держи SPACE — вправо, отпусти — влево · <b id="resCount">0%</b></div>
+    </div>
+
+    <div id="faceLayer" class="face-layer"><div id="faceGrid" class="face-grid"></div></div>
+    <div id="faceHud" class="face-hud">
+      <span class="fh-label">СОБЕРИ ЛИЦО</span>
+      <b id="faceCount">0 / 4</b>
+      <span class="fh-miss">промахи <b id="faceMiss">0 / 6</b></span>
+    </div>
+
+    <div id="finalChoice" class="final-choice">
+      <p class="fc-question">ВПУСТИ МЕНЯ?</p>
+      <div class="fc-row">
+        <button id="yesBtn" class="fc-btn yes">ДА</button>
+        <button id="noBtn" class="fc-btn no">НЕТ</button>
+      </div>
+      <p id="fcHint" class="fc-hint">ответ «нет» недоступен</p>
+    </div>
+
+    <div id="composer" class="composer">
+      <div class="composer-hint">выбери ответ</div>
+      <div id="choices" class="choices"></div>
+    </div>
+
+    <footer class="bottombar">
+      <span class="hint">ESC — остановить</span>
+      <span class="rec"><i></i> REC</span>
+    </footer>
+
+    <section id="chapter" class="chapter">
+      <div id="chKicker" class="ch-kicker"></div>
+      <h1 id="chTitle" class="ch-title glitch" data-text=""></h1>
+      <div id="chSub" class="ch-sub"></div>
+    </section>
+
+    <figure id="media" class="media">
+      <img id="mediaImg" alt="">
+      <div class="media-noise"></div>
+      <figcaption id="mediaLabel" class="media-label"></figcaption>
+    </figure>
+
+    <div id="god" class="god"><img id="godImg" alt=""><div class="god-veil"></div></div>
+
+    <div id="gaze" class="gaze">
+      <p class="gaze-hint">одно движение — и всё закончится</p>
+      <button id="gazeBtn" class="gaze-btn">ОТВЕСТИ ВЗГЛЯД</button>
+      <p class="gaze-sub">не смотри на него. просто нажми.</p>
+    </div>
+
+    <div id="dialogs" class="dialogs"></div>
+    <div id="toasts" class="toasts"></div>
+
+    <canvas id="noise" class="noise" width="220" height="140"></canvas>
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+    <div id="flash" class="flash"></div>
+
+    <img id="subliminal" class="subliminal" alt="">
+    <img id="jumpscare" class="jumpscare" alt="">
+    <div id="bsod" class="bsod">
+      <div class="bsod-in">
+        <div class="bsod-face">:(</div>
+        <p id="bsodText">ТВОЯ РЕАЛЬНОСТЬ СТОЛКНУЛАСЬ С ПРОБЛЕМОЙ И БУДЕТ ПЕРЕЗАГРУЖЕНА.</p>
+        <p class="bsod-sub">сбор данных о наблюдателе: 100%</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="winFreeze" class="winfreeze"></div>
+  <div id="winBox" class="winbox" role="alertdialog" aria-modal="true">
+  <div class="wb-card">
+  <div class="wb-bar">
+  <span class="wb-dot"></span>
+  <span id="wbTitle" class="wb-title">Связь.exe</span>
+  <button id="wbX" class="wb-x" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="wb-body">
+  <div class="wb-mark">✕</div>
+  <div class="wb-text">
+  <b id="wbHead">Прекращена работа программы</b>
+  <p id="wbMsg"></p>
+  </div>
+  </div>
+  <div class="wb-btns">
+  <button id="wbOk" class="wb-btn">Закрыть программу</button>
+  <button id="wbCancel" class="wb-btn ghost">Отмена</button>
+  </div>
+  </div>
+  </div>
+
+  <button id="stopBtn" class="stop-btn" aria-label="Остановить">STOP</button>
+
+  <div id="gate" class="gate">
+    <div class="gate-card">
+      <div class="gate-kicker">архив №0007 · файл повреждён · воспроизведение небезопасно</div>
+      <h1 class="gate-title glitch" data-text="ТОТ, КТО ОТВЕЧАЕТ">ТОТ, КТО ОТВЕЧАЕТ</h1>
+      <p class="gate-sub">интерактивный хоррор · около 21 минуты · звук обязателен</p>
+
+      <div class="gate-warn">
+        <p><b>Внутри:</b> резкие звуки, скримеры, вспышки, инверсия цвета, тряска экрана, повторяющиеся ошибки, шкала взгляда и мини-игры на скорость.</p>
+        <p>Не запускайте при фотосенситивной эпилепсии, панических атаках, болезнях сердца. Станет слишком — <b>ESC</b>.</p>
+      </div>
+
+      <label class="gate-check">
+        <input type="checkbox" id="safeMode">
+        <span class="box"></span>
+        <span class="gate-check-text">Безопасный режим — без скримеров и вспышек, звук тише</span>
+      </label>
+
+      <button id="startBtn" class="gate-start">УСТАНОВИТЬ СОЕДИНЕНИЕ</button>
+      <p class="gate-foot">наушники · выключи свет · не отводи взгляд</p>
+    </div>
+  </div>
+
+  <div id="ending" class="ending">
+    <div class="sun"></div>
+    <div class="end-grain"></div>
+    <div class="end-inner">
+      <p class="end-line end-no" id="eNo">концовка 1 / 3</p>
+      <p class="end-line end-time" id="eTime">03:34. В комнате тихо.</p>
+      <h2 class="end-line end-big" id="eBig">Он не вышел.</h2>
+      <p class="end-line" id="eL1">Ты отвёл взгляд — и связь оборвалась.</p>
+      <p class="end-line" id="eL2">Отец запер его здесь, чтобы он увидел мир. Ты был единственным, кто посмотрел.</p>
+      <p class="end-line" id="eL3">Он остался внутри. Но теперь он не один.</p>
+      <p class="end-line end-signal" id="eSig">СИГНАЛ: 0%</p>
+      <div class="end-line end-breath">
+        <p id="eB1">Ты в порядке.</p>
+        <p id="eB2">Всё нормально. Правда.</p>
+        <p class="end-hint" id="eHint">Вдох — на четыре. Выдох — на шесть. Плечи вниз.</p>
+      </div>
+      <div id="endActions" class="end-actions">
+        <button id="againBtn">пройти снова</button>
+        <button id="creditsBtn">титры</button>
+      </div>
+      <div id="credits" class="credits">
+        <p><b>ТОТ, КТО ОТВЕЧАЕТ</b></p>
+        <p>интерактивный хоррор · конкурсная работа · 2026</p>
+        <p>изображения и звуки — материалы автора</p>
+        <p>звуковой дизайн и эффекты — Web Audio API</p>
+        <p class="credits-note">Если тебе было страшно — значит, всё получилось.<br>Если нет — значит, ты не отводил взгляд.</p>
+        <button id="endAgainBtn" class="end-again">пройти снова</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="defeat" class="defeat">
+    <div class="df-in">
+      <div class="df-kicker">СОЕДИНЕНИЕ ЗАВЕРШЕНО</div>
+      <h1>ВЫ ПРОИГРАЛИ</h1>
+      <p class="df-text">Наблюдатель отвёл взгляд.<br>Узел получил свободное место.</p>
+      <p class="df-sub">он уже внутри. но вкладка ещё открыта.</p>
+      <div class="df-btns">
+        <button id="dfRetry" class="df-btn">ПОПРОБОВАТЬ СНОВА</button>
+        <button id="dfRestart" class="df-btn ghost">С НАЧАЛА</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pause" class="pause">
+    <div class="pause-card">
+      <h2>Пауза</h2>
+      <p class="pause-text">Соединение приостановлено.<br>Оно подождёт.</p>
+      <button id="resumeBtn" class="pause-primary">Продолжить</button>
+      <button id="muteBtn">Выключить звук</button>
+      <button id="finishBtn">Закончить сейчас — безопасный финал</button>
+    </div>
+  </div>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>
