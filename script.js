@@ -2750,9 +2750,9 @@
 
     await type('смотри мне в глаза.', 'ent', 34, 'ОН');
     await wait(700);
-    await type('их много. по одному на каждую камеру.', 'ent', 34, 'ОН');
+    await type('их немного. столько, сколько камер успел открыть.', 'ent', 34, 'ОН');
     await wait(600);
-    await eyesStage(12, 4);
+    await eyesStage(6, 4);
     await type('ты видел меня. по-настоящему.', 'ent', 32, 'ОН');
     await wait(800);
 
