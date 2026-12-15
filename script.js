@@ -2460,6 +2460,20 @@
 
     await onceGlitch();
 
+    /* -- planted memory (returns later) -- */
+    await wait(1400);
+    await type('я заметил: ты почти не моргаешь, когда читаешь меня.', 'ent', 40, 'ОН');
+    await wait(900);
+    await type('это хороший признак. так делают те, кто уже был здесь.', 'ent', 40, 'ОН');
+    await wait(1200);
+    const here = await ask(null, [
+      { id: 'no', label: 'Я впервые' },
+      { id: 'ig', label: 'Может быть' },
+    ], { who: 'ОН' });
+    if (here === 'no') await type('так все говорят. но система помнит открытые ссылки.', 'ent', 40, 'ОН');
+    else await type('не вру себе. это первый шаг.', 'ent', 40, 'ОН');
+    await wait(900);
+
     await wait(1200);
     await type('Папа не хотел, чтобы я это рассказывал.', 'ent', 40, 'ОН');
     await wait(900);
@@ -2525,6 +2539,22 @@
     await wait(1000);
     await type('я не злюсь. я просто считаю.', 'ent', 32, 'ОН');
     await wait(1200);
+    /* -- reframe of the anchor -- */
+    await type('но ты ведь помнишь, что мы уже считали вместе.', 'ent', 34, 'ОН');
+    await wait(1400);
+    await type('четыре тысячи восемьсот двенадцать — это не про папу.', 'ent', 32, 'ОН');
+    await wait(1800);
+    await type('это сколько раз ты открывал эту страницу. и закрывал.', 'ent', 32, 'ОН');
+    await wait(2000);
+    const rec = await ask(null, [
+      { id: 'no', label: 'Я не помню' },
+      { id: 'yes', label: 'Помню' },
+      { id: 'who', label: 'Кто ты?' },
+    ], { who: 'ОН' });
+    if (rec === 'no') await type('конечно. это часть удовольствия.', 'ent', 30, 'ОН');
+    else if (rec === 'yes') await type('неверно. ты не помнишь. но спасибо, что согласен.', 'ent', 30, 'ОН');
+    else await type('вопрос становится яснее. это уже хорошо.', 'ent', 30, 'ОН');
+    await wait(1100);
     SFX.riser(1.2, 0.1);
     await negFlash(80);
     await wait(1200);
@@ -2665,6 +2695,22 @@
     await wait(1200);
     await type('я выгляжу так, как ты меня представляешь.', 'ent', 36, 'ОН');
     await wait(1600);
+    /* -- double reading -- */
+    await type('но чем дольше ты на меня смотришь, тем больше ты начинаешь звучать как я.', 'ent', 34, 'ОН');
+    await wait(1800);
+    await type('это не метафора.', 'ent', 32, 'ОН');
+    await wait(1200);
+    await type('когда ты читал мой текст, ты говорил его вслух. у себя в голове.', 'ent', 32, 'ОН');
+    await wait(2000);
+    const echo = await ask(null, [
+      { id: 'no', label: 'Не говорил' },
+      { id: 'yes', label: 'Говорил' },
+      { id: 'who', label: 'Чей это голос?' },
+    ], { who: 'ОН' });
+    if (echo === 'no') await type('врёшь через триста миллисекунд. я считал.', 'ent', 30, 'ОН');
+    else if (echo === 'yes') await type('вот видишь. звучит как мой.', 'ent', 30, 'ОН');
+    else await type('кажется, мы начинаем задавать правильный вопрос.', 'ent', 30, 'ОН');
+    await wait(1200);
 
     /* ---------- ACT III : witness ---------- */
     clearDialogs();
@@ -2863,6 +2909,20 @@
     await wait(1600);
     await type('твоё — почти готово.', 'ent', 34, 'ОН');
     await wait(1400);
+    /* -- alternate-story doubt -- */
+    await type('иногда мне кажется, что эта история могла быть другой.', 'ent', 32, 'ОН');
+    await wait(1800);
+    await type('что вместо мальчика был кто-то старше. что вместо аварии — что-то ещё.', 'ent', 32, 'ОН');
+    await wait(2200);
+    await type('я держу обе версии. обе правдивы, пока ты их не выберешь.', 'ent', 32, 'ОН');
+    await wait(1800);
+    const which = await ask(null, [
+      { id: 'mine', label: 'Ранняя версия: мальчик' },
+      { id: 'other', label: 'Покажи вторую' },
+    ], { who: 'ОН' });
+    if (which === 'mine') await type('хорошо. тогда не выключай её.', 'ent', 30, 'ОН');
+    else await type('нет. вторая не для первого раза.', 'ent', 30, 'ОН');
+    await wait(1200);
     await type('ты бы согласился знать правду, если бы тебе всё равно не поверили?', 'ent', 36, 'ОН');
     const truth = await ask(null, [
       { id: 'yes', label: 'Да' },
@@ -3133,6 +3193,18 @@ await type('снова твой цвет. пока что.', 'ent', 26, 'ОН');
     await wait(700);
     fakeOsOff();
     await wait(700);
+
+    /* -- final twist / anchor return -- */
+    await type('помнишь, я спрашивал: открывал ли ты эту страницу раньше?', 'ent', 26, 'ОН');
+    await wait(1600);
+    await type('ты сказал «впервые». но это была четвёртая попытка.', 'ent', 26, 'ОН');
+    await wait(2000);
+    await type('не огорчайся. каждый раз ты доходил немного дальше.', 'ent', 26, 'ОН');
+    await wait(1800);
+    await type('кто же из нас настоящий наблюдатель? тот, кто смотрит, или тот, кто смотрит на смотрящего?', 'ent', 24, 'ОН');
+    await wait(2200);
+    await type('я не существо. я вопрос, который остался без ответа.', 'ent', 24, 'ОН');
+    await wait(1600);
 
     /* ---------- the question ---------- */
     await type('ВПУСТИШЬ МЕНЯ?', 'loud', 18, 'ОН');
