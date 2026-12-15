@@ -1499,6 +1499,201 @@
     }
   }
 
+  /* ---------- NEW MECHANICS (self-contained overlays) ---------- */
+  // Shared style + helper to build an overlay layer appended to <body>.
+  const _mechStyle = document.createElement('style');
+  _mechStyle.textContent =
+    '.mtm{position:fixed;inset:0;z-index:9000;background:rgba(2,1,4,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;color:#d9d4de}' +
+    '.mtm h3{color:#ff2932;letter-spacing:.3em;font-weight:700;margin:0 0 6px;font-size:15px}' +
+    '.mtm .mtm-sub{color:#6e5574;font-size:12px;margin-bottom:18px;letter-spacing:.14em}' +
+    '.mtm .mtm-hud{color:#9aff6e;font-size:13px;margin-top:14px;letter-spacing:.1em}' +
+    '.mtm .mtm-hud.bad{color:#ff2932}' +
+    '.mtm-bar{width:min(520px,84vw);height:44px;background:#05070a;border:1px solid #281016;position:relative;overflow:hidden}' +
+    '.mtm-slash{position:absolute;top:0;width:24px;height:44px;background:rgba(154,255,110,.28);outline:1px solid #9aff6e}' +
+    '.mtm-needle{position:absolute;top:-6px;width:4px;height:56px;background:#e9e4ee}' +
+    '.mtm-heart{width:0;height:0;position:relative;margin:8px auto 18px}' +
+    '.mtm-heart::before,.mtm-heart::after{content:"";position:absolute;width:26px;height:40px;background:#ff2932;border-radius:26px 26px 0 0}' +
+    '.mtm-heart::before{left:6px;transform:rotate(-45deg);transform-origin:0 0}' +
+    '.mtm-heart::after{left:0;transform:rotate(45deg);transform-origin:100% 0}' +
+    '.mtm-grid{display:grid;grid-template-columns:repeat(3,96px);gap:10px}' +
+    '.mtm-cell{width:96px;height:60px;background:#0a0705;border:1px solid #2a1610;color:#c9923a;font-size:20px;cursor:pointer}' +
+    '.mtm-cell.on{background:#c9923a;border-color:#c9923a;color:#120a03}' +
+    '.mtm-btn{min-width:130px;padding:14px 22px;background:#0b0e12;border:1px solid #3a2030;color:#e9e4ee;font-size:14px;letter-spacing:.2em;cursor:pointer;margin:8px}' +
+    '.mtm-zone{position:absolute;width:34px;height:34px;border:2px solid #9aff6e;border-radius:50%}' +
+    '.mtm-buffer{width:min(640px,88vw);height:130px;background:#050708;border:1px solid #281016;position:relative;overflow:hidden}';
+  document.head.appendChild(_mechStyle);
+
+  // build overlay root + return {root, hud, done()}
+  function _mtmRoot(title, sub) {
+    const root = document.createElement('div');
+    root.className = 'mtm';
+    const h = document.createElement('h3'); h.textContent = title;
+    const s = document.createElement('div'); s.className = 'mtm-sub'; s.textContent = sub;
+    const hud = document.createElement('div'); hud.className = 'mtm-hud';
+    root.appendChild(h); root.appendChild(s); root.appendChild(hud);
+    document.body.appendChild(root);
+    return { root, hud };
+  }
+
+  function _mtmClean(root) {
+    if (root && root.parentNode) root.remove();
+  }
+
+  // PULSE: click in rhythm with a heartbeat
+  function pulseChallenge(need = 10, failLimit = 3) {
+    return new Promise((resolve) => {
+      if (S.safe) { resolve('win'); return; }
+      const { root, hud } = _mtmRoot('ПУЛЬС', 'кликни в такт сердцу');
+      const beatMs = 60000 / 72;
+      const heart = document.createElement('div'); heart.className = 'mtm-heart';
+      root.insertBefore(heart, hud);
+      let hits = 0, fails = 0, done = false, lastBeat = performance.now();
+      let raf;
+      const dim = () => { heart.style.filter = hits > 0 ? 'brightness(.55)' : ''; };
+      const tick = () => {
+        if (done) return;
+        const now = performance.now();
+        if (now - lastBeat >= beatMs) { lastBeat += beatMs; if (now - lastBeat > beatMs) lastBeat = now; heart.style.filter = 'brightness(1.7)'; dim(); SFX.blip(60, 0.06, 0.08); }
+        hud.textContent = 'удары ' + hits + ' / ' + need + ' · промахи ' + fails + ' / ' + failLimit;
+        hud.classList.toggle('bad', fails >= failLimit);
+        raf = requestAnimationFrame(tick);
+      };
+      const onDown = (e) => {
+        if (done) return; e.preventDefault();
+        const now = performance.now();
+        const phase = (now - lastBeat) % beatMs;
+        if (phase < beatMs * 0.52) { hits++; SFX.blip(410, 0.07, 0.06); } else { fails++; SFX.blip(110, 0.1, 0.08); }
+        if (hits >= need) finish('win');
+        else if (fails >= failLimit) finish('lose');
+      };
+      const finish = (res) => {
+        if (done) return; done = true;
+        cancelAnimationFrame(raf);
+        root.removeEventListener('pointerdown', onDown);
+        _mtmClean(root);
+        resolve(res);
+      };
+      root.addEventListener('pointerdown', onDown);
+      raf = requestAnimationFrame(tick);
+    });
+  }
+  async function pulseStage(need, failLimit) {
+    for (;;) { const r = await pulseChallenge(need, failLimit); if (r === 'win') return true; if (S.stopped) return false; const d = await defeat(); if (d !== 'retry') return false; }
+  }
+
+  // FREQUENCY: click when the needle is inside the green slit
+  function freqChallenge(need = 6, failLimit = 5) {
+    return new Promise((resolve) => {
+      if (S.safe) { resolve('win'); return; }
+      const { root, hud } = _mtmRoot('ЧАСТОТА', 'кликни, когда игла в зелёной щели');
+      const bar = document.createElement('div'); bar.className = 'mtm-bar';
+      const slit = document.createElement('div'); slit.className = 'mtm-slash'; slit.style.left = (bar.clientWidth ? (bar.clientWidth / 2 - 12) : 236) + 'px';
+      const needle = document.createElement('div'); needle.className = 'mtm-needle';
+      bar.appendChild(slit); bar.appendChild(needle);
+      root.insertBefore(bar, hud);
+      let hits = 0, fails = 0, done = false, raf, t0 = performance.now();
+      const half = () => { const w = bar.clientWidth || 520; return w / 2; };
+      const tick = () => {
+        if (done) return;
+        const w = bar.clientWidth || 520;
+        const nx = w / 2 + (w / 2 * 0.8) * Math.sin((performance.now() - t0) / 700);
+        needle.style.left = (nx - 2) + 'px';
+        const inS = Math.abs(nx - half()) <= 14;
+        needle.style.background = inS ? '#9aff6e' : '#e9e4ee';
+        hud.textContent = 'попадания ' + hits + ' / ' + need + ' · промахи ' + fails + ' / ' + failLimit;
+        hud.classList.toggle('bad', fails >= failLimit);
+        raf = requestAnimationFrame(tick);
+      };
+      const onDown = (e) => {
+        if (done) return; e.preventDefault();
+        const w = bar.clientWidth || 520;
+        const nx = w / 2 + (w / 2 * 0.8) * Math.sin((performance.now() - t0) / 700);
+        if (Math.abs(nx - half()) <= 14) { hits++; SFX.blip(820, 0.06, 0.05); } else { fails++; SFX.blip(100, 0.1, 0.08); }
+        if (hits >= need) finish('win'); else if (fails >= failLimit) finish('lose');
+      };
+      const finish = (res) => {
+        if (done) return; done = true;
+        cancelAnimationFrame(raf);
+        root.removeEventListener('pointerdown', onDown);
+        _mtmClean(root); resolve(res);
+      };
+      root.addEventListener('pointerdown', onDown);
+      raf = requestAnimationFrame(tick);
+    });
+  }
+  async function freqStage(need, failLimit) {
+    for (;;) { const r = await freqChallenge(need, failLimit); if (r === 'win') return true; if (S.stopped) return false; const d = await defeat(); if (d !== 'retry') return false; }
+  }
+
+  // SCRAMBLE: click clean zones inside white-noise buffer
+  function scrambleChallenge(need = 7, failLimit = 5) {
+    return new Promise((resolve) => {
+      if (S.safe) { resolve('win'); return; }
+      const { root, hud } = _mtmRoot('БЕЛЫЙ ШУМ', 'кликай по чистым зонам в буфере');
+      const buf = document.createElement('div'); buf.className = 'mtm-buffer';
+      root.insertBefore(buf, hud);
+      let caught = 0, fails = 0, done = false, raf;
+      let zones = [];
+      const spawnZone = () => {
+        const w = buf.clientWidth || 640, h = buf.clientHeight || 130;
+        zones.push({ x: w/2 + rnd(-w*0.3, w*0.3), y: h/2 + rnd(-h*0.3, h*0.3) });
+        if (zones.length > 4) zones.shift();
+      };
+      const tick = () => {
+        if (done) return;
+        // noise streaks
+        buf.querySelectorAll('.mtm-noise').forEach((n) => n.remove());
+        const w = buf.clientWidth || 640, h = buf.clientHeight || 130;
+        for (let i = 0; i < 22; i++) {
+          const n = document.createElement('i');
+          n.className = 'mtm-noise';
+          n.style.cssText = 'position:absolute;left:0;width:100%;height:2px;top:' + rnd(0, h) + 'px;background:rgba(' + rnd(20, 60) + ',' + rnd(20, 60) + ',' + rnd(20, 60) + ',' + rnd(.3, .6) + ')';
+          buf.appendChild(n);
+        }
+        if (Math.random() < 0.2 || zones.length < 2) spawnZone();
+        zones = zones.filter((z) => z.x > 20 && z.x < w - 20 && z.y > 20 && z.y < h - 20);
+        zones.forEach((z) => {
+          const d = document.createElement('div');
+          d.className = 'mtm-zone';
+          d.style.cssText = 'left:' + z.x + 'px;top:' + z.y + 'px;transform:translate(-50%,-50%)';
+          d.dataset.i = buf.children.length;
+          buf.appendChild(d);
+        });
+        hud.textContent = 'зоны ' + caught + ' / ' + need + ' · промахи ' + fails + ' / ' + failLimit;
+        hud.classList.toggle('bad', fails >= failLimit);
+        raf = requestAnimationFrame(tick);
+      };
+      const onDown = (e) => {
+        if (done) return; e.preventDefault();
+        const br = buf.getBoundingClientRect();
+        const mx = e.clientX - br.left, my = e.clientY - br.top;
+        let hit = false;
+        const w = buf.clientWidth || 640, h = buf.clientHeight || 130;
+        if (mx >= 0 && mx <= w && my >= 0 && my <= h) {
+          for (let i = zones.length - 1; i >= 0; i--) {
+            const z = zones[i];
+            if ((mx - z.x) ** 2 + (my - z.y) ** 2 < 22 ** 2) {
+              zones.splice(i, 1); caught++; SFX.blip(640 + caught * 30, 0.06, 0.06); hit = true; break;
+            }
+          }
+          if (!hit) { fails++; SFX.blip(110, 0.1, 0.08); }
+          if (caught >= need) finish('win'); else if (fails >= failLimit) finish('lose');
+        }
+      };
+      const finish = (res) => {
+        if (done) return; done = true;
+        cancelAnimationFrame(raf);
+        root.removeEventListener('pointerdown', onDown);
+        _mtmClean(root); resolve(res);
+      };
+      root.addEventListener('pointerdown', onDown);
+      raf = requestAnimationFrame(tick);
+    });
+  }
+  async function scrambleStage(need, failLimit) {
+    for (;;) { const r = await scrambleChallenge(need, failLimit); if (r === 'win') return true; if (S.stopped) return false; const d = await defeat(); if (d !== 'retry') return false; }
+  }
+
   window.addEventListener('keydown', (e) => {
     if ((e.code === 'Space' || e.key === ' ') && MECH.active) {
       e.preventDefault();
@@ -2859,15 +3054,25 @@
     await wait(2200);
     await type('десять секунд. запомни, как это выглядит.', 'ent', 26, 'ОН');
     await wait(5400);
-    await type('снова твой цвет. пока что.', 'ent', 26, 'ОН');
+await type('снова твой цвет. пока что.', 'ent', 26, 'ОН');
     await wait(1200);
+
+    await type('поймай мою частоту. она гуляет — если отпустишь, разорвётся.', 'ent', 26, 'ОН');
+    await freqStage(6, 5);
+    await wait(800);
+    await type('частота держится. теперь она почти моя.', 'ent', 26, 'ОН');
+    await wait(800);
 
     await winError(
       'Сбой рабочего стола',
       'Оболочка Windows остановлена.\nВосстановление невозможно: узел занят.\n\nКод: 0x0000ВЗГЛЯД.',
       { hold: 3200, noCancel: true, okLabel: 'ОК' }
     );
-    await type('осталось последнее окно.', 'ent', 26, 'ОН');
+    await type('мой сигнал рассыпался. собери меня из шума.', 'ent', 26, 'ОН');
+    await wait(500);
+    await scrambleStage(7, 5);
+    await wait(700);
+    await type('ты собрал меня. почти целиком.', 'ent', 26, 'ОН');
     await wait(900);
 
     /* ---------- ACT VII : mirror ---------- */
@@ -2886,6 +3091,15 @@
     await eyesStage(10, 3);
     await type('ты не отвёл взгляд. спасибо.', 'ent', 26, 'ОН');
     await wait(900);
+
+    await type('теперь слышишь? сердце. оно ещё бьётся.', 'ent', 28, 'ОН');
+    await wait(600);
+    await type('поймай ритм. не сбей его. он — единственное, что держит меня здесь.', 'ent', 26, 'ОН');
+    await wait(600);
+    await pulseStage(10, 3);
+    await wait(700);
+    await type('ритм держится. мы почти на одной частоте.', 'ent', 26, 'ОН');
+    await wait(800);
 
     await type('теперь убери за мной.', 'ent', 28, 'ОН');
     await wait(500);
