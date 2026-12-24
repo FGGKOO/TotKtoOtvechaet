@@ -4,7 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>ТОТ, КТО ОТВЕЧАЕТ — интерактивный хоррор</title>
+<title>ТОТ, КТО ОТВЕЧАЕТ — интерактивный хоррор в браузере</title>
+<meta name="description" content="ТОТ, КТО ОТВЕЧАЕТ — бесплатный интерактивный хоррор в браузере: скримеры, мини-игры, несколько концовок. Открой ссылку и не отводи взгляд.">
+<meta name="keywords" content="хоррор, интерактивный хоррор, браузерная игра, страшная игра, скример, ужасы, онлайн игра, хоррор в браузере">
+<meta name="author" content="FGGKOO">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#08040a">
+<link rel="canonical" href="https://fggkoo.github.io/TotKtoOtvechaet/">
+<link rel="icon" type="image/x-icon" href="assets/icon.ico">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ТОТ, КТО ОТВЕЧАЕТ">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="ТОТ, КТО ОТВЕЧАЕТ — интерактивный хоррор в браузере">
+<meta property="og:description" content="Бесплатный интерактивный хоррор в браузере: скримеры, мини-игры, несколько концовок. Открой ссылку и не отводи взгляд.">
+<meta property="og:url" content="https://fggkoo.github.io/TotKtoOtvechaet/">
+<meta property="og:image" content="https://fggkoo.github.io/TotKtoOtvechaet/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Стартовый экран игры ТОТ, КТО ОТВЕЧАЕТ">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ТОТ, КТО ОТВЕЧАЕТ — интерактивный хоррор в браузере">
+<meta name="twitter:description" content="Бесплатный интерактивный хоррор в браузере: скримеры, мини-игры, несколько концовок.">
+<meta name="twitter:image" content="https://fggkoo.github.io/TotKtoOtvechaet/assets/og-image.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"ТОТ, КТО ОТВЕЧАЕТ","description":"Интерактивный хоррор в браузере: скримеры, мини-игры и несколько концовок.","genre":["Horror","Interactive Fiction"],"gamePlatform":"Web Browser","applicationCategory":"Game","url":"https://fggkoo.github.io/TotKtoOtvechaet/","image":"https://fggkoo.github.io/TotKtoOtvechaet/assets/og-image.jpg","inLanguage":"ru","operatingSystem":"Any"}
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -185,6 +209,12 @@
 
       <button id="startBtn" class="gate-start">УСТАНОВИТЬ СОЕДИНЕНИЕ</button>
       <p class="gate-foot">наушники · выключи свет · не отводи взгляд</p>
+      <div class="gate-share">
+        <span class="gate-share-label">поделиться:</span>
+        <a class="gate-share-link" href="https://vk.com/share.php?url=https%3A%2F%2Ffggkoo.github.io%2FTotKtoOtvechaet%2F&title=%D0%A2%D0%9E%D0%A2%2C%20%D0%9A%D0%A2%D0%9E%20%D0%9E%D0%A2%D0%92%D0%95%D0%A7%D0%90%D0%95%D0%A2%20%E2%80%94%20%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%B2%D0%BD%D1%8B%D0%B9%20%D1%85%D0%BE%D1%80%D1%80%D0%BE%D1%80" target="_blank" rel="noopener">ВК</a>
+        <a class="gate-share-link" href="https://t.me/share/url?url=https%3A%2F%2Ffggkoo.github.io%2FTotKtoOtvechaet%2F&text=%D0%A2%D0%9E%D0%A2%2C%20%D0%9A%D0%A2%D0%9E%20%D0%9E%D0%A2%D0%92%D0%95%D0%A7%D0%90%D0%95%D0%A2%20%E2%80%94%20%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D0%B2%D0%BD%D1%8B%D0%B9%20%D1%85%D0%BE%D1%80%D1%80%D0%BE%D1%80" target="_blank" rel="noopener">Telegram</a>
+        <button type="button" class="gate-share-link" id="shareCopy">скопировать ссылку</button>
+      </div>
     </div>
   </div>
 
@@ -244,5 +274,18 @@
 
 </div>
 <script src="script.js"></script>
+<script>
+(function(){
+  var b = document.getElementById('shareCopy');
+  if(!b) return;
+  b.addEventListener('click', function(){
+    var url = 'https://fggkoo.github.io/TotKtoOtvechaet/';
+    var done = function(){ var t=b.textContent; b.textContent='ссылка скопирована'; setTimeout(function(){ b.textContent=t; }, 1600); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done).catch(function(){ prompt('Скопируй ссылку:', url); });
+    } else { prompt('Скопируй ссылку:', url); }
+  });
+})();
+</script>
 </body>
 </html>
