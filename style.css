@@ -961,6 +961,17 @@ body:not(.started) .stop-btn{opacity:0;pointer-events:none}
 .gate-foot{
   text-align:center;font-size:9px;letter-spacing:.32em;text-transform:uppercase;color:#5f5c66;
 }
+.gate-share{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;
+  margin-top:14px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+}
+.gate-share-label{color:#5f5c66}
+.gate-share-link{
+  color:#c9c4d2;background:none;border:1px solid rgba(255,255,255,.22);
+  padding:5px 10px;font:inherit;letter-spacing:inherit;text-transform:inherit;
+  text-decoration:none;cursor:pointer;transition:.2s;
+}
+.gate-share-link:hover{color:#fff;border-color:#fff;box-shadow:0 0 18px rgba(255,255,255,.25)}
 
 /* ============ ENDING ============ */
 .ending{
