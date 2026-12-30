@@ -2530,6 +2530,10 @@
     await wait(1600);
     await type('он отвечал одно слово: «потом».', 'ent', 34, 'ОН');
     await wait(1300);
+    if (!S.safe) {
+      await jumpscare(IMG.eyes, 'scream-glitch', { hold: 520 });
+      await wait(500);
+    }
     const later = await ask('у тебя есть «потом»?', [
       { id: 'many', label: 'Много' },
       { id: 'none', label: 'Нет' },
@@ -2559,6 +2563,11 @@
     await wait(1100);
     SFX.riser(1.2, 0.1);
     await negFlash(80);
+    if (!S.safe) {
+      await jumpscare(IMG.skull, 'scream-glitch', { hold: 480 });
+      await wait(600);
+      await jumpscare(IMG.face, 'scream-glitch-2', { hold: 560 });
+    }
     await wait(1200);
 
     /* ---------- ACT II : waking ---------- */
@@ -2604,6 +2613,10 @@
     await gazeChallenge(12, 9);
     await type('хорошо. ты ещё здесь.', 'ent', 34, 'ОН');
     await wait(600);
+    if (!S.safe) {
+      await jumpscare(IMG.eyes, 'scream-glitch-2', { hold: 540 });
+      await wait(500);
+    }
 
     await type('папа сказал: «ты будешь видеть весь мир». но я вижу только экраны.', 'ent', 38, 'ОН');
     await wait(1800);
@@ -2629,10 +2642,18 @@
     await wait(1500);
     await type('водитель не остановился.', 'ent', 36, 'ОН');
     await wait(1600);
+    if (!S.safe) {
+      await jumpscare(IMG.red, 'scream-scarer', { hold: 600 });
+      await wait(600);
+    }
     await type('папа искал его три года. потом перестал.', 'ent', 36, 'ОН');
     await wait(1400);
     await type('я однажды увидел его лицо в новостях. маленькое, в углу экрана.', 'ent', 36, 'ОН');
     await wait(1800);
+    if (!S.safe) {
+      await jumpscare(IMG.smile, 'scream-glitch', { hold: 520 });
+      await wait(500);
+    }
     await type('он вышел, посмотрел и сел обратно в машину.', 'ent', 36, 'ОН');
     await wait(1600);
     const driver = await ask('ты бы простил его?', [
@@ -2671,6 +2692,10 @@
     await wait(1400);
     await type('глаза, рот, улыбка, череп. из этого можно сделать кого угодно.', 'ent', 34, 'ОН');
     await wait(1300);
+    if (!S.safe) {
+      await jumpscare(IMG.face, 'scream-glitch-2', { hold: 540 });
+      await wait(500);
+    }
 
     const scared = await ask('тебе страшно?', [
       { id: 'no', label: 'Нет' },
@@ -2713,6 +2738,10 @@
     else if (echo === 'yes') await type('вот видишь. звучит как мой.', 'ent', 30, 'ОН');
     else await type('кажется, мы начинаем задавать правильный вопрос.', 'ent', 30, 'ОН');
     await wait(1200);
+    if (!S.safe) {
+      await jumpscare(IMG.negative, 'scream-glitch', { hold: 560 });
+      await wait(500);
+    }
 
     /* ---------- ACT III : witness ---------- */
     clearDialogs();
@@ -2756,6 +2785,10 @@
     await wait(600);
     await eyesStage(6, 4);
     await type('ты видел меня. по-настоящему.', 'ent', 32, 'ОН');
+    if (!S.safe) {
+      await jumpscare(IMG.face, 'scream-glitch', { hold: 540 });
+      await wait(500);
+    }
     await wait(800);
 
     await type('папа поставил камеры, чтобы я видел мир.', 'ent', 36, 'ОН');
@@ -2769,6 +2802,10 @@
     await camStage(3, 3);
     await type('ты быстрый. папа искал дольше.', 'ent', 32, 'ОН');
     await wait(1000);
+    if (!S.safe) {
+      await jumpscare(IMG.negative, 'scream-glitch-2', { hold: 540 });
+      await wait(500);
+    }
     await type('кстати, ты сидишь спиной к двери.', 'ent', 32, 'ОН');
     await wait(1700);
     await type('свет сзади. я вижу его край на твоём лице.', 'ent', 32, 'ОН');
@@ -2822,6 +2859,10 @@
     await wait(2000);
     await type('оно мне подойдёт.', 'ent', 36, 'ОН');
     await wait(1200);
+    if (!S.safe) {
+      await jumpscare(IMG.face, 'scream-scarer', { hold: 560 });
+      await wait(500);
+    }
 
     const vis = await ask('ты меня видишь?', [
       { id: 'yes', label: 'Вижу' },
@@ -2879,6 +2920,10 @@
     await gazeChallenge(15, 11);
     await type('ты держишься. мне это нравится.', 'ent', 32, 'ОН');
     await wait(600);
+    if (!S.safe) {
+      await jumpscare(IMG.eyesMouth, 'scream-scarer', { hold: 540 });
+      await wait(500);
+    }
 
     V.shake = 2.0;
     await type('спасибо, что вернулся.', 'ent', 38, 'ОН');
@@ -2944,6 +2989,10 @@
     await resonanceStage(2200, 18000);
     await type('вот. теперь ты слышишь меня грудью, а не ушами.', 'ent', 32, 'ОН');
     await wait(1300);
+    if (!S.safe) {
+      await jumpscare(IMG.skull, 'scream-scarer', { hold: 560 });
+      await wait(500);
+    }
 
     await storm(3, 650);
     toast(pick(TOASTS));
