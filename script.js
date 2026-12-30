@@ -730,10 +730,12 @@
   function chaosStop() {
     if (chaosTimer) clearTimeout(chaosTimer);
     chaosTimer = 0;
+    randStop();
   }
   function chaosStart(level = 1) {
     chaosStop();
     if (S.safe) return;
+    randStart(level);
     const tick = () => {
       if (S.stopped) return;
       const r = Math.random();
@@ -939,6 +941,7 @@
             setTimeout(() => img.remove(), 200);
             SFX.blip(170, 0.08, 0.04);
             update();
+            if (Math.random() < 0.4) toast(pick(MISS_LINES));
             if (misses > allowedMiss) finish('lose');
           }
         };
@@ -1029,6 +1032,7 @@
         misses++;
         SFX.blip(150, 0.09, 0.05);
         update();
+        if (Math.random() < 0.4) toast(pick(MISS_LINES));
         if (misses > allowedMiss) finish('lose');
         else timers.push(setTimeout(round, 520));
       };
@@ -1242,6 +1246,7 @@
           lock = true;
           misses++;
           update();
+          if (Math.random() < 0.4) toast(pick(MISS_LINES));
           a.card.classList.add('bad');
           b.card.classList.add('bad');
           SFX.blip(140, 0.1, 0.05);
@@ -2004,6 +2009,79 @@
     'одна секунда внимания',
     'я уже за экраном',
   ];
+
+  /* ---------- UNPREDICTABILITY: random events, occasional flash scares, random miss lines ---------- */
+
+  // Spontaneous events that fire at random moments during the story.
+  const RANDOM_EVENTS = [
+    () => { toast(pick(TOASTS)); },
+    () => { fxRoll(); },
+    () => { fxKnock(); },
+    () => { bars(rnd(140, 260), Math.round(rnd(4, 9))); },
+    () => { fxText(); },
+    () => {
+      if (S.safe) return;
+      V.hueBase = rnd(-50, 50);
+      V.sat = rnd(1.12, 1.55);
+      setTimeout(() => { if (!S.stopped) { V.hueBase = 0; V.sat = 1.05; } }, rnd(900, 1800));
+    },
+    () => { if (!S.safe) fxCollapse(rnd(100, 170)); },
+    () => { if (!S.safe) subliminal(pick([IMG.eyes, IMG.mouth, IMG.face, IMG.fade]), 90, 'hard'); },
+    () => { if (!S.safe) jumpscare(pick([IMG.skull, IMG.smile, IMG.negative]), pick(['scream-glitch', 'scream-glitch-2']), { hold: rnd(300, 520) }); },
+    () => { if (!S.safe) jumpscare(IMG.face, 'scream-scarer', { hold: rnd(340, 600) }); },
+  ];
+
+  // Lines that pop in the log when a mini-game attempt fails.
+  const MISS_LINES = [
+    'ты мигнул не вовремя',
+    'я почти поймал тебя',
+    'он был почти у самого лица',
+    'ты замешкался',
+    'ещё раз',
+    'я записал это',
+    'ты промахнулся. мне понравилось',
+    'не отводи взгляд',
+    'я меняю условия',
+  ];
+
+  const randState = { on: false, timer: 0, level: 1 };
+
+  function randStop() {
+    randState.on = false;
+    if (randState.timer) clearTimeout(randState.timer);
+    randState.timer = 0;
+  }
+
+  // Schedule one unpredictable event after a random delay, then repeat.
+  function randSchedule(level = 1) {
+    if (S.safe) return;
+    randState.level = level;
+    const delay = rnd(4200, 11500) / Math.max(1, level * 0.6);
+    randState.timer = setTimeout(() => {
+      if (S.stopped || S.paused || !S.started || S.finished) {
+        if (!S.stopped && !S.finished) randSchedule(level);
+        return;
+      }
+      try {
+        // Occasional flash scare (~14%), otherwise a quieter glitch.
+        if (Math.random() < 0.14) {
+          const src = pick([IMG.face, IMG.skull, IMG.smile, IMG.negative, IMG.red, IMG.eyes, IMG.mouth]);
+          const aud = pick(['scream-glitch', 'scream-glitch-2', 'scream-scarer']);
+          jumpscare(src, aud, { hold: rnd(360, 680) });
+        } else {
+          pick(RANDOM_EVENTS)();
+        }
+      } catch (e) {}
+      randSchedule(level);
+    }, delay);
+  }
+
+  function randStart(level = 1) {
+    if (S.safe) return;
+    if (randState.on) { randState.level = level; return; }
+    randState.on = true;
+    randSchedule(level);
+  }
 
   let liveDialogs = 0;
 
