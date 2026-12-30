@@ -567,6 +567,8 @@
     return d;
   }
 
+  const TYPE_SPEED = 1.2; // slightly faster text (cps boost)
+
   async function type(text, cls = 'ent', cps = 54, who = 'ОН') {
     const klass = cls.indexOf('ent') === -1 && cls.indexOf('me') === -1 ? 'ent ' + cls : cls;
     const node = lineEl(klass, who);
@@ -576,7 +578,7 @@
     for (let i = 0; i < text.length; i++) {
       span.textContent += text[i];
       if (i % 4 === 3) SFX.blip(rnd(580, 860), 0.02, 0.012);
-      await wait((1000 / cps) * rnd(0.7, 1.35));
+      await wait((1000 / (cps * TYPE_SPEED)) * rnd(0.7, 1.35));
     }
     node.classList.remove('typing');
     await wait(420);
@@ -1352,7 +1354,7 @@
       if (node.tagName === 'INPUT') node.value += text[i];
       else node.textContent += text[i];
       if (i % 3 === 0) SFX.blip(rnd(500, 760), 0.02, 0.012);
-      await wait((1000 / cps) * rnd(0.7, 1.3));
+      await wait((1000 / (cps * TYPE_SPEED)) * rnd(0.7, 1.3));
     }
   }
 
