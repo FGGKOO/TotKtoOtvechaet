@@ -567,7 +567,7 @@
     return d;
   }
 
-  const TYPE_SPEED = 1.56; // faster text: +30% over previous 1.2 (cps boost)
+  const TYPE_SPEED = 2.34; // faster text: +50% over previous 1.56 (cps boost)
 
   async function type(text, cls = 'ent', cps = 54, who = 'ОН') {
     const klass = cls.indexOf('ent') === -1 && cls.indexOf('me') === -1 ? 'ent ' + cls : cls;
